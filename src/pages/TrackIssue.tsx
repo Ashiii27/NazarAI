@@ -1,3 +1,4 @@
+import { departmentLabel } from '../utils/departments';
 import PortalHero from '../components/PortalHero';
 import IssueImage from '../components/IssueImage';
 import { useState, useEffect } from 'react';
@@ -131,7 +132,7 @@ export default function TrackIssue() {
             />
           </div>
           <button
-            onClick={handleSearch}
+            onClick={() => handleSearch()}
             className="cta"
           >
             {t('track_button')}
@@ -255,7 +256,7 @@ export default function TrackIssue() {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-400 capitalize dark:text-slate-500">{t('department_label')}</div>
-                  <div className="font-bold text-slate-900 dark:text-white">{complaint.department}</div>
+                  <div className="font-bold text-slate-900 dark:text-white">{departmentLabel(complaint.department, t)}</div>
                 </div>
               </div>
             </div>

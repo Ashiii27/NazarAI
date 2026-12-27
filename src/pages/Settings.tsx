@@ -1,3 +1,4 @@
+import { departmentLabel } from '../utils/departments';
 import PortalHero from '../components/PortalHero';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -98,7 +99,7 @@ export default function Settings() {
     setSaveMessage(null);
 
     try {
-      const payload: Record<string, string | null> = {
+      const payload: Record<string, string | boolean | null> = {
         fullName: formData.name,
         email: formData.email,
       };
@@ -238,7 +239,7 @@ export default function Settings() {
                         <label className="text-xs font-bold capitalize text-slate-400 ml-1 dark:text-slate-500">Department</label>
                         <input
                           type="text"
-                          value={formData.department || 'Not assigned'}
+                          value={formData.department ? departmentLabel(formData.department, t) : 'Not assigned'}
                           disabled
                           className="w-full rounded-2xl border-none bg-slate-100 py-4 px-5 text-slate-500 ring-1 ring-slate-200 outline-none dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800"
                         />

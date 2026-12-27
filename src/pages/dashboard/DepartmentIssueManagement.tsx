@@ -1,3 +1,5 @@
+import PortalHero from '../../components/PortalHero';
+import { departmentLabel } from '../../utils/departments';
 import IssueImage from '../../components/IssueImage';
 import { useState, useEffect, useMemo } from 'react';
 import { Search, Filter, Download, MoreVertical, Eye, CheckCircle, Clock, AlertTriangle, MapPin, Users, X, Calendar, Info, Maximize2 } from 'lucide-react';
@@ -208,9 +210,10 @@ export default function DepartmentIssueManagement() {
 
   return (
     <div className="space-y-6">
+      <PortalHero title="Reports" />
+
       {/* Tabs */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="mb-4 text-lg font-black text-slate-900 dark:text-white">Reports</h3>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('all')}
@@ -342,7 +345,7 @@ export default function DepartmentIssueManagement() {
                     <Users size={12} className="text-slate-500" />
                   </div>
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400 capitalize tracking-tighter">
-                    {issue.department}
+                    {departmentLabel(issue.department, t)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -447,7 +450,7 @@ export default function DepartmentIssueManagement() {
                           <div>
                             <h5 className="text-sm font-black text-amber-900 dark:text-amber-200 capitalize mb-2">Complaint Reopened by Citizen</h5>
                             <div className="space-y-2 text-sm text-amber-800 dark:text-amber-300">
-                              <p><span className="font-bold">Original Department:</span> {selectedIssue.originalDepartment || 'Unknown'}</p>
+                              <p><span className="font-bold">Original Department:</span> {selectedIssue.originalDepartment ? departmentLabel(selectedIssue.originalDepartment, t) : 'Unknown'}</p>
                               <p><span className="font-bold">Reopened Status:</span> {selectedIssue.isReopened ? '✗ Not Satisfied' : '✓ Satisfied'}</p>
                               {selectedIssue.citizenFeedback && (
                                 <p><span className="font-bold">Citizen Feedback:</span> {selectedIssue.citizenFeedback}</p>
@@ -499,7 +502,7 @@ export default function DepartmentIssueManagement() {
                         <div>
                           <h6 className="text-xs font-black text-slate-400 capitalize mb-1">{t('department')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white capitalize">
-                            {selectedIssue.department}
+                            {departmentLabel(selectedIssue.department, t)}
                           </p>
                         </div>
                       </div>

@@ -1,10 +1,11 @@
+import { DEPARTMENTS, departmentLabel, normalizeDepartment, type DepartmentCode } from '../../utils/departments';
 import PortalHero from '../../components/PortalHero';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { LineChart, Line } from 'recharts';
 // Animated Counter Hook
 function useAnimatedCount(target: number, duration = 1000) {
   const [count, setCount] = useState(0);
-  const ref = useRef<number>();
+  const ref = useRef<number | undefined>(undefined);
   useEffect(() => {
     let start = 0;
     const step = (timestamp: number) => {
@@ -33,7 +34,6 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 const AUTH_TOKEN_KEY = 'nazarai_auth_token';
 
 type ReportStatus = 'reported' | 'in_progress' | 'resolved';
-type DepartmentKey = 'roads' | 'sanitation' | 'electrical' | 'water';
 
 type Report = {
   id: string;
@@ -49,7 +49,7 @@ type Report = {
 };
 
 type DeptPerfRow = {
-  key: DepartmentKey;
+  key: DepartmentCode;
   name: string;
   assigned: number;
   resolved: number;
@@ -59,22 +59,7 @@ type DeptPerfRow = {
   rank: number;
 };
 
-const DEPARTMENTS: DepartmentKey[] = ['roads', 'sanitation', 'electrical', 'water'];
 const PIE_COLORS = ['#0f5c96', '#4b9a2c', '#f59e0b', '#06b6d4', '#ef4444', '#8b5cf6'];
-
-function tWithFallback(t: (key: string) => string, key: string, fallback: string) {
-  const value = t(key);
-  return value === key ? fallback : value;
-}
-
-function normalizeDepartment(value: string): DepartmentKey | null {
-  const normalized = String(value || '').toLowerCase().trim();
-  if (normalized === 'roads' || normalized === 'road') return 'roads';
-  if (normalized === 'sanitation') return 'sanitation';
-  if (normalized === 'electrical' || normalized === 'electric') return 'electrical';
-  if (normalized === 'water') return 'water';
-  return null;
-}
 
 function startOfDay(date: Date) {
   const d = new Date(date);
@@ -277,7 +262,7 @@ export default function Insights() {
     const previousWindowStart = startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 13));
     const previousWindowEnd = endOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7));
 
-    return DEPARTMENTS.map((department) => {
+    return DEPARTMENTS.map(({ code: department }) => {
       const assignedReports = reports.filter((report) => normalizeDepartment(report.department) === department);
       const resolvedReports = assignedReports.filter((report) => report.status === 'resolved');
       const assigned = assignedReports.length;
@@ -416,14 +401,7 @@ export default function Insights() {
         <div className="grid grid-cols-1 gap-3">
           {departments.map((dept, index) => {
             const color = performanceColor(dept.slaPercent);
-            const deptName =
-              dept.key === 'roads'
-                ? tWithFallback(t, 'roads_dept', 'Roads')
-                : dept.key === 'sanitation'
-                  ? tWithFallback(t, 'sanitation_dept', 'Sanitation')
-                  : dept.key === 'electrical'
-                    ? tWithFallback(t, 'electrical_dept', 'Electrical')
-                    : tWithFallback(t, 'water_dept', 'Water');
+            const deptName = departmentLabel(dept.key, t);
 
             return (
               <motion.div
@@ -520,9 +498,9 @@ export default function Insights() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={issueData} cx="50%" cy="50%" innerRadius={68} outerRadius={92} paddingAngle={6} dataKey="value">
+                    <Pie data={issueData} cx="50%" cy="50%" innerRadius={68} outerRadius={92} paddingAngle={6} cornerRadius={4} dataKey="value">
                       {issueData.map((entry, index) => (
-                        <Cell key={`cell-${entry.name}`} fill={PIE_COLORS[index % PIE_COLORS.length]} cornerRadius={4} />
+                        <Cell key={`cell-${entry.name}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip

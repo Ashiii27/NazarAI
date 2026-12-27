@@ -1,3 +1,4 @@
+import { DEPARTMENTS, departmentLabel, normalizeDepartment } from '../../utils/departments';
 import PortalHero from '../../components/PortalHero';
 // Helper to format ms to HH:MM:SS or Xh Ym
 function formatTimer(ms?: number) {
@@ -41,7 +42,6 @@ import { useTranslation } from 'react-i18next';
 
 
 type ReportStatus = 'reported' | 'in_progress' | 'resolved';
-type DepartmentName = 'roads' | 'sanitation' | 'electrical' | 'water' | 'administration';
 
 type Report = {
   id: string;
@@ -53,7 +53,7 @@ type Report = {
   lng: number;
   location: string;
   ward?: string | null;
-  department: DepartmentName | string;
+  department: string;
   description?: string | null;
   imageUrl?: string | null;
   isDuplicate?: boolean;
@@ -69,6 +69,7 @@ type Report = {
   citizenPhone?: string;
   aiDescription?: string | null;
   citizenRating?: 'satisfied' | 'unsatisfied' | null;
+  citizenFeedback?: string | null;
   isReopened?: boolean;
   // Add timer/critical flag helper fields (not persisted, for UI logic)
   timeLeftMs?: number;
@@ -87,7 +88,6 @@ type ModalForm = {
   isEmergency: boolean;
 };
 
-const DEPARTMENT_ORDER: DepartmentName[] = ['roads', 'sanitation', 'electrical', 'water'];
 
 function startOfDay(date: Date) {
   const d = new Date(date);
@@ -290,9 +290,9 @@ export default function DashboardHome() {
   }, [reports]);
 
   const departmentPerformance = useMemo(() => {
-    return DEPARTMENT_ORDER.map((department) => {
-      const assigned = reports.filter((report) => report.department === department).length;
-      const resolved = reports.filter((report) => report.department === department && report.status === 'resolved').length;
+    return DEPARTMENTS.map(({ code: department }) => {
+      const assigned = reports.filter((report) => normalizeDepartment(report.department) === department).length;
+      const resolved = reports.filter((report) => normalizeDepartment(report.department) === department && report.status === 'resolved').length;
       const percent = assigned > 0 ? Math.round((resolved / assigned) * 100) : 0;
       const color = performanceColor(percent);
 
@@ -371,7 +371,7 @@ export default function DashboardHome() {
     .filter((report) => {
       const isRecomplaint = Boolean(report.isReopened) || report.citizenRating === 'unsatisfied';
       if (activeTab === 'recomplaints' && !isRecomplaint) return false;
-      if (departmentFilter !== 'all' && report.department !== departmentFilter) return false;
+      if (departmentFilter !== 'all' && normalizeDepartment(report.department) !== departmentFilter) return false;
       if (statusFilter !== 'all' && report.status !== statusFilter) return false;
       if (!search) return true;
       return (
@@ -430,7 +430,7 @@ export default function DashboardHome() {
     setSelectedReport(report);
     setModalForm({
       status: report.status,
-      department: report.department,
+      department: normalizeDepartment(report.department),
       resolutionNotes: report.resolutionNotes || '',
       proofImageUrl: report.proofImageUrl || null,
       isEmergency: Boolean(report.isEmergency),
@@ -560,7 +560,7 @@ export default function DashboardHome() {
                     <p className="text-lg font-bold capitalize text-slate-900 dark:text-white">{report.type.replace(/_/g, ' ')}</p>
                     <p className="font-bold text-rose-600 dark:text-rose-400">{Math.ceil((new Date().getTime() - new Date(report.reportedAt).getTime()) / (1000 * 60 * 60))} hrs unresolved</p>
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300"><span className="capitalize">{report.department}</span>, {report.location}</p>
+                  <p className="text-slate-700 dark:text-slate-300"><span>{departmentLabel(report.department, t)}</span>, {report.location}</p>
                   {report.description && <p className="text-sm text-slate-600 dark:text-slate-300">{report.description}</p>}
                   <p className="break-words text-sm text-slate-500 dark:text-slate-400">Reported by {report.citizenName || 'N/A'}, ID #{report.id}</p>
                   <div className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
@@ -615,23 +615,21 @@ export default function DashboardHome() {
               />
             </div>
             <div className="flex w-full items-center gap-2 sm:w-auto">
-              <Filter size={16} className="text-slate-400" />
+              <Filter size={16} className="shrink-0 text-slate-400" />
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:max-w-52 sm:flex-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               >
                 <option value="all">All Departments</option>
-                <option value="roads">Roads</option>
-                <option value="sanitation">Sanitation</option>
-                <option value="electrical">Electrical</option>
-                <option value="water">Water</option>
-                <option value="administration">Administration</option>
+                {DEPARTMENTS.map((department) => (
+                  <option key={department.code} value={department.code}>{t(department.labelKey)}</option>
+                ))}
               </select>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:max-w-52 sm:flex-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               >
                 <option value="all">All Status</option>
                 <option value="reported">Pending</option>
@@ -679,8 +677,8 @@ export default function DashboardHome() {
                     <td data-label="Issue Type" className="px-3 py-3 capitalize text-slate-700 dark:text-slate-300">{report.type.replace(/_/g, ' ')}</td>
                     <td data-label="Location" className="px-3 py-3 text-slate-600 dark:text-slate-400">{report.location}</td>
                     <td data-label="Department" className="px-3 py-3">
-                      <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-black capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {report.department}
+                      <span className="inline-block rounded-full bg-slate-100 px-2 py-1 text-xs font-black capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {departmentLabel(report.department, t)}
                       </span>
                     </td>
                     <td data-label="Severity" className="px-3 py-3">
@@ -887,11 +885,9 @@ export default function DashboardHome() {
                       onChange={(e) => setModalForm({ ...modalForm, department: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
-                      <option value="roads">Roads</option>
-                      <option value="sanitation">Sanitation</option>
-                      <option value="electrical">Electrical</option>
-                      <option value="water">Water</option>
-                      <option value="administration">Administration</option>
+                      {DEPARTMENTS.map((department) => (
+                        <option key={department.code} value={department.code}>{t(department.labelKey)}</option>
+                      ))}
                     </select>
                   </div>
 

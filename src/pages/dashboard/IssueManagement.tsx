@@ -1,3 +1,5 @@
+import PortalHero from '../../components/PortalHero';
+import { DEPARTMENTS, departmentLabel, normalizeDepartment } from '../../utils/departments';
 import { useState, useEffect, type ChangeEvent } from 'react';
 import { Search, Filter, Download, MoreVertical, Eye, CheckCircle, Clock, AlertTriangle, MapPin, Users, X, Calendar, Info, Maximize2, Upload, Save } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -64,7 +66,7 @@ export default function IssueManagement() {
       issue.complaintCode?.toLowerCase().includes(searchText.toLowerCase()) ||
       issue.type?.toLowerCase().includes(searchText.toLowerCase());
 
-    const matchesDepartment = departmentFilter === 'all' || issue.department === departmentFilter;
+    const matchesDepartment = departmentFilter === 'all' || normalizeDepartment(issue.department) === departmentFilter;
     const matchesStatus = statusFilter === 'all' || issue.status === statusFilter;
 
     return matchesSearch && matchesDepartment && matchesStatus;
@@ -95,13 +97,14 @@ export default function IssueManagement() {
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/reports/${issueId}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           status: newStatus,
+          department: selectedIssue?.department,
           resolutionNotes,
           proofImageUrl,
         }),
@@ -156,13 +159,15 @@ export default function IssueManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white">Issue Management</h1>
-        <button className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-black capitalize text-white hover:bg-blue-700">
-          <Download size={16} />
-          Export
-        </button>
-      </div>
+      <PortalHero
+        title="Issue Management"
+        aside={(
+          <button className="cta">
+            <Download size={20} />
+            Export
+          </button>
+        )}
+      />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -176,23 +181,21 @@ export default function IssueManagement() {
             />
           </div>
           <div className="flex w-full items-center gap-2 sm:w-auto">
-            <Filter size={16} className="text-slate-400" />
+            <Filter size={16} className="shrink-0 text-slate-400" />
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:max-w-52 sm:flex-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
             >
               <option value="all">All Departments</option>
-              <option value="roads">Roads</option>
-              <option value="sanitation">Sanitation</option>
-              <option value="electrical">Electrical</option>
-              <option value="water">Water</option>
-              <option value="administration">Administration</option>
+              {DEPARTMENTS.map((department) => (
+                <option key={department.code} value={department.code}>{t(department.labelKey)}</option>
+              ))}
             </select>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:max-w-52 sm:flex-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
             >
               <option value="all">All Status</option>
               <option value="reported">Pending</option>
@@ -227,8 +230,8 @@ export default function IssueManagement() {
                   <td data-label="Issue Type" className="px-3 py-3 capitalize text-slate-700 dark:text-slate-300">{issue.type.replace(/_/g, ' ')}</td>
                   <td data-label="Location" className="px-3 py-3 text-slate-600 dark:text-slate-400">{issue.location}</td>
                   <td data-label="Department" className="px-3 py-3">
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-black capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {issue.department}
+                    <span className="inline-block rounded-full bg-slate-100 px-2 py-1 text-xs font-black capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {departmentLabel(issue.department, t)}
                     </span>
                   </td>
                   <td data-label="Severity" className="px-3 py-3">
@@ -351,15 +354,13 @@ export default function IssueManagement() {
                   <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                     <div className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-200">Assigned Department</div>
                     <select
-                      value={selectedIssue.department}
+                      value={normalizeDepartment(selectedIssue.department)}
                       onChange={(e) => setSelectedIssue({ ...selectedIssue, department: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     >
-                      <option value="roads">Roads</option>
-                      <option value="sanitation">Sanitation</option>
-                      <option value="electrical">Electrical</option>
-                      <option value="water">Water</option>
-                      <option value="administration">Administration</option>
+                      {DEPARTMENTS.map((department) => (
+                        <option key={department.code} value={department.code}>{t(department.labelKey)}</option>
+                      ))}
                     </select>
                   </div>
 

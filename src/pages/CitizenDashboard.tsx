@@ -1,3 +1,4 @@
+import { departmentLabel } from '../utils/departments';
 import PortalHero from '../components/PortalHero';
 import IssueImage from '../components/IssueImage';
 import { useState, useEffect } from 'react';
@@ -413,7 +414,7 @@ export default function CitizenDashboard() {
                       <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                         <MapPin size={14} /> {selectedReport.location}
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400">Department: {selectedReport.department ? selectedReport.department.charAt(0).toUpperCase() + selectedReport.department.slice(1) : 'Not assigned'}</div>
+                      <div className="text-slate-500 dark:text-slate-400">Department: {selectedReport.department ? departmentLabel(selectedReport.department, t) : 'Not assigned'}</div>
                       <div className="text-slate-500 dark:text-slate-400">Severity: {selectedReport.severity || 'Not specified'}</div>
                       <div className="text-slate-500 dark:text-slate-400">Reported: {selectedReport.reportedAt ? new Date(selectedReport.reportedAt).toLocaleString('en-IN') : 'N/A'}</div>
                     </div>

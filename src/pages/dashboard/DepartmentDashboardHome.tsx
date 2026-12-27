@@ -1,3 +1,4 @@
+import { departmentLabel } from '../../utils/departments';
 import PortalHero from '../../components/PortalHero';
 import IssueImage from '../../components/IssueImage';
 import { useState, useEffect, useMemo } from 'react';
@@ -297,7 +298,7 @@ export default function DepartmentDashboardHome() {
       {/* Issues Section */}
       <div className="space-y-6">
         <PortalHero
-          title={<span className="capitalize">{user?.department ? `${user.department} ${t('department_issues')}` : t('all_issues')}</span>}
+          title={user?.department ? departmentLabel(user.department, t) : t('all_issues')}
           subtitle="Horizontal issue view aligned with municipal dashboard"
           aside={(
             <div className="rounded-2xl bg-white px-4 py-2.5 font-bold text-slate-900">
@@ -330,7 +331,7 @@ export default function DepartmentDashboardHome() {
             <div className="mb-4">
               <h4 className="text-2xl font-black text-rose-700 dark:text-rose-300">Critical Flags</h4>
               <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                Unresolved issues that breached 48-hour SLA for {user?.department || 'department'}
+                Unresolved issues that breached 48-hour SLA for {user?.department ? departmentLabel(user.department, t) : 'department'}
               </p>
             </div>
 
@@ -348,7 +349,7 @@ export default function DepartmentDashboardHome() {
                         <div className="flex items-start gap-2">
                           <AlertTriangle size={20} className="mt-0.5 text-rose-500" />
                           <h5 className="text-lg font-bold leading-snug text-slate-900 dark:text-white">
-                            {(issue.department || '').toUpperCase()} - {issue.location || 'Unknown location'}
+                            {departmentLabel(issue.department, t)} - {issue.location || 'Unknown location'}
                           </h5>
                         </div>
 
@@ -651,7 +652,7 @@ export default function DepartmentDashboardHome() {
                         <div>
                           <h6 className="text-xs font-black text-slate-400 capitalize mb-1">{t('department')}</h6>
                           <p className="text-sm font-bold text-slate-900 dark:text-white capitalize">
-                            {selectedIssue.department}
+                            {departmentLabel(selectedIssue.department, t)}
                           </p>
                         </div>
                       </div>

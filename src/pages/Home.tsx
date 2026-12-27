@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight, Camera, CheckCircle, Construction, Droplets, Gauge, Lightbulb, Route, ScanEye, Search, Shield, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -12,23 +12,6 @@ export default function Home() {
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [stats, setStats] = useState({
-    totalToday: 247,
-    resolvedToday: 124,
-    avgTime: "2.3 days",
-    emergencyIssues: 12
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setStats(prev => ({
-        ...prev,
-        moneySaved: prev.moneySaved + Math.floor(Math.random() * 100)
-      }));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
   const services = [
     { icon: Droplets, label: t('landing.water_leakage') },
     { icon: Route, label: t('landing.road_repair') },
