@@ -376,7 +376,7 @@ export default function Login() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder={portalTab === 'citizen' ? "citizen@delhi.gov.in" : "admin@mcd.gov.in"}
+                        placeholder={portalTab === 'citizen' ? "citizen@example.com" : "officer@example.com"}
                         className="w-full rounded-2xl border-none bg-slate-50 py-4.5 pl-12 pr-4 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 transition-all outline-none dark:bg-slate-800 dark:text-white dark:ring-slate-700 dark:focus:ring-blue-400"
                       />
                     </div>

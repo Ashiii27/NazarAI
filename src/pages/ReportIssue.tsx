@@ -22,11 +22,11 @@ const ISSUE_OPTIONS = [
   // PWD (Public Works Department) - Roads
   { id: 'pothole', name: 'Pothole / Road Damage', department: 'pwd', severity: 7 },
   
-  // BSES / NDMC - Electrical & Wires
+  // Electricity Department - Electrical & Wires
   { id: 'broken_streetlight', name: 'Broken Streetlight', department: 'bses', severity: 5 },
   { id: 'hanging_wire', name: 'Hanging Wire', department: 'bses', severity: 9 },
   
-  // DJB (Delhi Jal Board) - Water & Sewage
+  // Water Supply & Sewerage Board - Water & Sewage
   { id: 'water_leakage', name: 'Water Leakage / Pipe Burst', department: 'djb', severity: 8 },
   
   // Traffic Police
@@ -35,7 +35,7 @@ const ISSUE_OPTIONS = [
   // Forest Department
   { id: 'fallen_tree', name: 'Fallen Tree', department: 'forest_dept', severity: 8 },
   
-  // Delhi Fire Services
+  // Fire Services
   { id: 'fire', name: 'Fire / Emergency', department: 'fire_services', severity: 10 },
   
   // Sanitation Department
@@ -53,7 +53,7 @@ const ISSUE_TYPE_NORMALIZATION: Record<string, string> = {
   road_damage: 'pothole',
   road_crack: 'pothole',
   
-  // BSES (Electrical)
+  // Electricity
   streetlight: 'broken_streetlight',
   broken_streetlight: 'broken_streetlight',
   street_light: 'broken_streetlight',
@@ -63,7 +63,7 @@ const ISSUE_TYPE_NORMALIZATION: Record<string, string> = {
   wire: 'hanging_wire',
   electrical_wire: 'hanging_wire',
   
-  // DJB (Water)
+  // Water
   water: 'water_leakage',
   water_leakage: 'water_leakage',
   leakage: 'water_leakage',

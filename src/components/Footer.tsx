@@ -53,10 +53,10 @@ export default function Footer() {
           <div>
             <h4 className="text-lg font-bold text-white">{t('contact')}</h4>
             <ul className="mt-3 space-y-1.5 text-base text-blue-100">
-              <li>{t('delhi_municipal_corp')}</li>
-              <li>{t('civic_centre')}</li>
-              <li>{t('new_delhi_address')}</li>
-              <li>support@civiceye.delhi.gov.in</li>
+              <li>{t('support_team')}</li>
+              <li>{t('support_coverage')}</li>
+              <li>{t('support_helpline')}</li>
+              <li><a href="https://www.nazarai.live" className="hover:text-marigold">www.nazarai.live</a></li>
             </ul>
           </div>
         </div>

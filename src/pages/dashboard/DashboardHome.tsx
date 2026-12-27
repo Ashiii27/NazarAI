@@ -515,7 +515,7 @@ export default function DashboardHome() {
   return (
     <div className="space-y-8">
       <PortalHero
-        title="Commissioner Dashboard — Delhi"
+        title="Commissioner Dashboard — India"
         subtitle={<>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} — Live</>}
         aside={(
           <div className="inline-flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 font-bold text-slate-900">

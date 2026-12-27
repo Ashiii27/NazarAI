@@ -65,7 +65,7 @@ export default function Home() {
   ];
 
   const reviews = [
-    { name: 'Aditi Sharma', role: t('landing.resident_north_delhi'), review: t('landing.review_1_text') },
+    { name: 'Aditi Sharma', role: t('landing.resident_city'), review: t('landing.review_1_text') },
     { name: 'Rahul Verma', role: t('landing.local_shopkeeper'), review: t('landing.review_2_text') },
     { name: 'Nisha Jain', role: t('landing.college_student'), review: t('landing.review_3_text') },
   ];
@@ -86,7 +86,7 @@ export default function Home() {
       <div className="bg-[#061a2d] text-sm text-white">
         <div className={`${container} flex flex-wrap items-center justify-between gap-x-6 py-2`}>
           <p className="flex flex-wrap gap-x-6">
-            <span>{t('landing.emergency')}: <strong>911</strong></span>
+            <span>{t('landing.emergency')}: <strong>112</strong></span>
             <span>{t('landing.citizens_helpline')}: <strong>1800-123-456</strong></span>
           </p>
           <p className="hidden md:block">{t('landing.support_24x7')}. {t('landing.fast_secure')}</p>
@@ -312,7 +312,7 @@ export default function Home() {
           <p className="mt-1 text-xl text-blue-50">{t('landing.need_help_call')}</p>
           <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <p><span className="block text-xl text-blue-50">{t('landing.citizens_helpline')}</span><span className="help-figure">1800-123-456</span></p>
-            <p><span className="block text-xl text-blue-50">{t('landing.emergency')}</span><span className="help-figure text-marigold">911</span></p>
+            <p><span className="block text-xl text-blue-50">{t('landing.emergency')}</span><span className="help-figure text-marigold">112</span></p>
           </div>
         </div>
       </section>

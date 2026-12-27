@@ -265,7 +265,7 @@ export default function Settings() {
                               <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                               <input
                                 type="text"
-                                placeholder="New Delhi, India"
+                                placeholder="Your city, India"
                                 value={formData.location}
                                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                 className="w-full rounded-2xl border-none bg-slate-50 py-4 pl-12 pr-12 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 transition-all outline-none dark:bg-slate-950 dark:text-white dark:ring-slate-800"

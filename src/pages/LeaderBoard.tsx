@@ -178,7 +178,7 @@ export default function LeaderBoard() {
               <div>
                 <div className="font-bold">{currentName}</div>
                 <div className="text-xs text-slate-400">
-                  {currentUserStats?.rank ? t('rank_in_delhi', { rank: currentUserStats.rank }) : 'Rank will appear after your first report'}
+                  {currentUserStats?.rank ? t('rank_in_india', { rank: currentUserStats.rank }) : 'Rank will appear after your first report'}
                 </div>
               </div>
             </div>

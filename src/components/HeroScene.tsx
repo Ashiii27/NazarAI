@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-/** A Delhi street seen through NazarAI: each problem is framed and named. */
+/** An Indian city street seen through NazarAI: each problem is framed and named. */
 export default function HeroScene() {
   const { t } = useTranslation();
 

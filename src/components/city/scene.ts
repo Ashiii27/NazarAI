@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * A stylised Delhi, built from primitives so nothing has to be downloaded.
+ * A stylised Indian city, built from primitives so nothing has to be downloaded.
  * `progress` runs 0 → 5: hero, report, detection, severity, routing, resolution.
  */
 
