@@ -87,6 +87,7 @@ export const env = {
   port: Number(process.env.PORT || 5000),
   jwtSecret: process.env.JWT_SECRET || 'change-me-in-production',
   databaseUrl: normalizeDatabaseUrl(process.env.DATABASE_URL),
+  staffSignupCode: process.env.STAFF_SIGNUP_CODE?.trim(),
   corsOrigins: normalizeCorsOrigins(process.env.CORS_ORIGINS),
   frontendBaseUrl:
     process.env.FRONTEND_BASE_URL
@@ -96,6 +97,7 @@ export const env = {
   whatsappTrackBaseUrl: process.env.WHATSAPP_TRACK_BASE_URL || 'https://www.nazarai.live',
   twilioAccountSid: process.env.TWILIO_ACCOUNT_SID,
   twilioAuthToken: process.env.TWILIO_AUTH_TOKEN,
+  twilioWebhookUrl: process.env.TWILIO_WEBHOOK_URL?.trim(),
   twilioSmsNumber: process.env.TWILIO_SMS_NUMBER,
   twilioMessagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID,
   twilioWhatsappNumber: process.env.TWILIO_WHATSAPP_NUMBER,

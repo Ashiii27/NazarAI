@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { pool } from '../config/db';
 import { requireAuth } from '../middleware/auth';
+import { canReadReport } from '../utils/access';
 import { UserRole } from '../types/auth';
 import { assignDepartment, normalizeDepartment, validDepartments } from '../utils/reportAssignment';
 import { ISSUE_TYPES } from '../utils/issueTypes';
@@ -362,9 +363,10 @@ router.get('/', async (req, res) => {
   if (currentUser.role === 'citizen') {
     queryText += ' WHERE citizen_id = $1';
     params.push(currentUser.id);
-  } else if (currentUser.role === 'department' && currentUser.department) {
+  } else if (currentUser.role === 'department') {
+    // An officer without a department sees nothing, rather than everything.
     queryText += ' WHERE department = $1';
-    params.push(normalizeDepartment(currentUser.department) || currentUser.department);
+    params.push(normalizeDepartment(currentUser.department) || currentUser.department || '');
   }
 
   queryText += ' ORDER BY reported_at DESC';
@@ -492,15 +494,10 @@ router.get('/:id', async (req, res) => {
     return res.status(404).json({ message: 'Report not found.' });
   }
 
-  // (For debugging: allow all users to view any report)
-  // const currentUserDepartment = normalizeDepartment(currentUser.department);
-  // const reportDepartment = normalizeDepartment(reportMeta.department);
-  // if (currentUser.role === 'citizen' && reportMeta.citizen_id !== currentUser.id) {
-  //   return res.status(404).json({ message: 'Report not found.' });
-  // }
-  // if (currentUser.role === 'department' && currentUserDepartment !== reportDepartment) {
-  //   return res.status(404).json({ message: 'Report not found.' });
-  // }
+  // Same answer as a missing report, so complaint numbers cannot be used to find other people's reports.
+  if (!canReadReport(currentUser, reportMeta)) {
+    return res.status(404).json({ message: 'Report not found.' });
+  }
 
   const fullReport = await pool.query(
     `SELECT ${selectReportProjection}

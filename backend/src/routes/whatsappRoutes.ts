@@ -7,6 +7,7 @@ import { pool } from '../config/db';
 import { env } from '../config/env';
 import { assignDepartment } from '../utils/reportAssignment';
 import { detectIssueFromImage } from '../services/geminiVision';
+import { requireTwilioSignature } from '../utils/twilioSignature';
 import { sendTwilioWhatsAppMessage, sendTwilioWhatsAppMessageDetailed } from '../services/twilioWhatsapp';
 import { handleIncomingResolutionFeedback, handleReopenedComplaintDetailedFeedback } from '../services/whatsappResolutionFlow';
 import { reverseGeocodeCoordinates } from '../services/geocodingService';
@@ -778,7 +779,7 @@ const router = Router();
 // The single webhook Twilio calls for every incoming WhatsApp message. It routes the
 // message to the right handler: status check, feedback reply, or the step-by-step
 // "send photo, then location" report flow.
-router.post('/webhook', async (req, res) => {
+router.post('/webhook', requireTwilioSignature, async (req, res) => {
   const from = String(req.body?.From || '');
   const bodyText = String(req.body?.Body || '');
   const mediaCount = Number(req.body?.NumMedia || '0');
