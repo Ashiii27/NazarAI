@@ -7,6 +7,9 @@ import { pool } from '../config/db';
 import { requireAuth } from '../middleware/auth';
 import { UserRole } from '../types/auth';
 import { assignDepartment, normalizeDepartment, validDepartments } from '../utils/reportAssignment';
+import { ISSUE_TYPES } from '../utils/issueTypes';
+import { env } from '../config/env';
+import { detectIssueFromImage } from '../services/geminiVision';
 import { sendResolvedWhatsappNotificationWithFeedback } from '../services/whatsappResolutionFlow';
 
 // Shape of a user row read from the database.
@@ -76,41 +79,29 @@ const updateReportSchema = z.object({
   isEmergency: z.boolean().optional(),
 });
 
-// The full list of issue types the app understands, grouped by which department handles them.
-const allowedIssueTypes = new Set([
-  // PWD (Public Works Dept) - Roads
-  'pothole',
+// Issue types a report can be saved under: the current list plus older names still in use.
+const allowedIssueTypes = new Set<string>([
+  ...ISSUE_TYPES,
   'road_damage',
   'road_crack',
-  
-  // Electricity Department - Electrical & Wires
-  'broken_streetlight',
   'street_light',
-  'hanging_wire',
   'light_outage',
-  
-  // Water Supply & Sewerage Board - Water & Sewage
-  'water_leakage',
   'pipe_burst',
   'sewage_leak',
   'waterlogging',
-  
-  // Traffic Police
-  'traffic_signal',
-  
-  // Forest Department
-  'fallen_tree',
   'tree_gira',
-  
-  // Fire Services
-  'fire',
   'accident',
-  
-  // Sanitation Department
-  'garbage_overflow',
-  'illegal_dumping',
   'dump',
 ]);
+
+// Rules for validating a "what does this photo show?" request.
+const classifyPayloadSchema = z.object({
+  imageUrl: z.string().trim(),
+  description: z.string().trim().max(500).optional(),
+});
+
+// Photo formats Gemini can read, as sent by the browser.
+const PHOTO_DATA_URL = /^data:(image\/(?:jpeg|png|webp|heic|heif));base64,([A-Za-z0-9+/]+={0,2})$/;
 
 
 // Reusable SQL snippet: picks all report columns and renames them to the
@@ -198,6 +189,33 @@ const router = Router();
 // Every route below requires the user to be logged in.
 router.use(requireAuth);
 
+// Work out what civic issue a photo shows, before the citizen submits the report.
+// The Gemini key stays on the server; the browser only sends the photo here.
+router.post('/classify', async (req, res) => {
+  const parsed = classifyPayloadSchema.safeParse(req.body);
+  const photo = parsed.success ? parsed.data.imageUrl.match(PHOTO_DATA_URL) : null;
+  if (!parsed.success || !photo) {
+    return res.status(400).json({ message: 'Please attach a JPEG, PNG, WebP or HEIC photo.' });
+  }
+
+  const detection = await detectIssueFromImage({
+    mimeType: photo[1],
+    imageBase64: photo[2],
+    geminiApiKey: env.geminiApiKey,
+    geminiModel: env.geminiModel,
+    reportText: parsed.data.description,
+  });
+
+  return res.json({
+    issueType: detection.issueType === 'unknown' ? null : detection.issueType,
+    department: detection.issueType === 'unknown' ? null : assignDepartment(detection.issueType),
+    severity: detection.severity,
+    confidence: detection.confidence,
+    description: detection.aiDescription,
+    status: detection.diagnosticCode,
+  });
+});
+
 // Create a new citizen report.
 router.post('/', async (req, res) => {
   const parsed = reportPayloadSchema.safeParse(req.body);
@@ -217,8 +235,7 @@ router.post('/', async (req, res) => {
   const report = parsed.data;
   if (!allowedIssueTypes.has(report.type)) {
     return res.status(400).json({
-      message:
-        'Invalid image category. Please upload a valid civic issue image (pothole, garbage overflow, broken streetlight, water leakage, illegal dumping, fallen tree, hanging wire, park broken equipment, public bench broken).',
+      message: 'Please choose one of the listed issue types.',
     });
   }
 

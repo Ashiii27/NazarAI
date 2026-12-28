@@ -92,7 +92,7 @@ export const env = {
     process.env.FRONTEND_BASE_URL
     || (process.env.NODE_ENV === 'production' ? 'https://www.nazarai.live' : 'http://localhost:5173'),
   geminiApiKey: process.env.GEMINI_API_KEY,
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   whatsappTrackBaseUrl: process.env.WHATSAPP_TRACK_BASE_URL || 'https://www.nazarai.live',
   twilioAccountSid: process.env.TWILIO_ACCOUNT_SID,
   twilioAuthToken: process.env.TWILIO_AUTH_TOKEN,

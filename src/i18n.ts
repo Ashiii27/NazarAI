@@ -83,6 +83,16 @@ const resources = {
       "analyzing_photo": "OpenCV model is scanning your photo...",
       "confidence": "Confidence",
       "detected_issue": "Detected Issue",
+      "photo_check": {
+        "unsure": "We are not certain about this one. Please check the issue type below before you continue.",
+        "no_issue": "We could not find a civic issue in this photo. Retake it closer to the problem, or choose the issue type below.",
+        "unavailable": "Your photo is attached, but automatic detection is not available right now. Choose the issue type below to continue.",
+        "unreadable": "This photo could not be opened. Please try a JPEG or PNG photo.",
+        "choose": "Choose the issue type",
+        "change": "Not right? Change the issue type",
+        "title_no_issue": "No issue found",
+        "title_unavailable": "Choose the issue type"
+      },
       "retake": "Retake",
       "confirm_continue": "Confirm & Continue",
       "step_location": "Step 3: Location",
@@ -476,6 +486,16 @@ const resources = {
       "analyzing_photo": "OpenCV मॉडल आपकी फोटो स्कैन कर रहा है...",
       "confidence": "आत्मविश्वास",
       "detected_issue": "पहचानी गई समस्या",
+      "photo_check": {
+        "unsure": "हम इस फोटो को लेकर निश्चित नहीं हैं। आगे बढ़ने से पहले नीचे समस्या का प्रकार जाँच लें।",
+        "no_issue": "इस फोटो में कोई नागरिक समस्या नहीं मिली। समस्या के पास से दोबारा फोटो लें, या नीचे समस्या का प्रकार चुनें।",
+        "unavailable": "आपकी फोटो जुड़ गई है, लेकिन स्वचालित पहचान अभी उपलब्ध नहीं है। आगे बढ़ने के लिए नीचे समस्या का प्रकार चुनें।",
+        "unreadable": "यह फोटो खुल नहीं सकी। कृपया JPEG या PNG फोटो आज़माएँ।",
+        "choose": "समस्या का प्रकार चुनें",
+        "change": "सही नहीं है? समस्या का प्रकार बदलें",
+        "title_no_issue": "कोई समस्या नहीं मिली",
+        "title_unavailable": "समस्या का प्रकार चुनें"
+      },
       "retake": "फिर से लें",
       "confirm_continue": "पुष्टि करें और जारी रखें",
       "step_location": "चरण 3: स्थान",

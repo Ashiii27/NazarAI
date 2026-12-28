@@ -23,7 +23,8 @@ Citizens can submit reports by WhatsApp photo + location text using Twilio webho
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
 - `TWILIO_WHATSAPP_NUMBER` (example: `whatsapp:+14155238886` for sandbox)
-- `GEMINI_API_KEY` (for image issue detection)
+- `GEMINI_API_KEY` (for image issue detection, on WhatsApp and in the web portal)
+- `GEMINI_MODEL` (optional, defaults to `gemini-3.8-flash`). Remove it if it is still set to `gemini-2.5-flash`: Google retired that model on December 1, 2026 and sends its requests to a smaller one.
 
 ### Twilio setup
 
